@@ -18,8 +18,17 @@ spec:
       - name: monitoring-app
         image: ghcr.io/bene-coder/monitoring-app:8d2611311949fcc8f0387d1a3e7cc259212710ea
         env:
-        - name: DATABASE_URL
-          value: "sqlite:////tmp/app.db"
+        - name: DB_HOST
+          value: "postgres"
+        - name: DB_USER
+          value: "postgres"
+        - name: DB_NAME
+          value: "devops_db"
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-credentials
+              key: POSTGRES_PASSWORD
         ports:
         - containerPort: 5000
         livenessProbe:
