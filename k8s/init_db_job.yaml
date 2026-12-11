@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: init-db
+spec:
+  template:
+    spec:
+      containers:
+      - name: init-db
+        image: ghcr.io/bene-coder/monitoring-app:1b619018e1c6e414a8336740ea18763e4aa45781
+        env:
+        - name: DB_HOST
+          value: "postgres"
+        - name: DB_USER
+          value: "postgres"
+        - name: DB_NAME
+          value: "devops_db"
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-credentials
+              key: POSTGRES_PASSWORD
+        command: ["python", "init_db.py"]
+      restartPolicy: Never
+  backoffLimit: 3
