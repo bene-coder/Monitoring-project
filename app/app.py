@@ -25,13 +25,6 @@ class Item(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(80), nullable=False)
 
-# Ensure database tables are created on startup
-with app.app_context():
-    try:
-        db.create_all()
-    except Exception:
-        logger.exception("Database creation failed")
-        raise
 @app.route('/')
 def home():
     return "Welcome to Flask with PostgreSQL and Docker Compose!"

@@ -6,3 +6,4 @@ app/__pycache__/
 backups/*.sql.gz
 scripts/reports/*.txt
 getenv-test.py
+app/instance/
