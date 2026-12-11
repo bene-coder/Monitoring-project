@@ -1,6 +1,6 @@
-from app import app
-from app import db
 import logging
+
+from app import app, db
 
 logger = logging.getLogger(__name__)
 
