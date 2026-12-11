@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: monitoring-app
-        image: ghcr.io/bene-coder/monitoring-app:8d2611311949fcc8f0387d1a3e7cc259212710ea
+        image: ghcr.io/bene-coder/monitoring-app:1b619018e1c6e414a8336740ea18763e4aa45781
         env:
         - name: DB_HOST
           value: "postgres"
