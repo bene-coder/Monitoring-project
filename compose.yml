@@ -16,7 +16,20 @@ services:
     restart: unless-stopped
     # SECURITY FIX: Port 5432 is NOT exposed to the host machine. 
     # Communication is strictly internal via the Docker bridge network.
-
+  init-db:
+    build: .
+    container_name: init_db
+    command: ["python", "init_db.py"]
+    environment:
+      - DB_USER=${POSTGRES_USER}
+      - DB_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD cannot be default}
+      - DB_NAME=${POSTGRES_DB}
+      - DB_HOST=db
+      - DB_PORT=5432
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
   web:
     build: .
     container_name: flask_web
@@ -29,10 +42,10 @@ services:
       - DB_HOST=db
       - DB_PORT=5432
     depends_on:
-      db:
-        condition: service_healthy
+      init-db:
+        condition: service_completed_successfully
     healthcheck:
-      test: ["CMD-SHELL", "python -c \"import urllib.request; r = urllib.request.urlopen('http://localhost:5000/health'); (r.staprinttus); print(r.info())\""]
+      test: ["CMD-SHELL", "python -c \"import urllib.request; r = urllib.request.urlopen('http://localhost:5000/health'); (r.status); print(r.info())\""]
       interval: 10s
       timeout: 5s
       retries: 3
