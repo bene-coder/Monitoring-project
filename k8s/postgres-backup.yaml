@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-backups
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: postgres-backup
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: postgres-backup
+              image: postgres:15-alpine
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: PGHOST
+                  value: "postgres"
+                - name: PGUSER
+                  value: "postgres"
+                - name: PGDATABASE
+                  value: "devops_db"
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-credentials
+                      key: POSTGRES_PASSWORD
+              command: ["sh", "-c"]
+              args: 
+                - |
+                  set -euo pipefail
+                  pg_dump | gzip > /backups/dump-$(date +%F-%H%M%S).sql.gz && ls -la /backups
+              volumeMounts:
+                - name: postgres-backups
+                  mountPath: /backups
+          volumes:
+            - name: postgres-backups
+              persistentVolumeClaim:
+                claimName: postgres-backups
+          restartPolicy: OnFailure
