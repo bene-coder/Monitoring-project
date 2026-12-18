@@ -41,7 +41,10 @@ spec:
               args: 
                 - |
                   set -euo pipefail
-                  pg_dump | gzip > /backups/dump-$(date +%F-%H%M%S).sql.gz && ls -la /backups
+                  BACKUP_FILE="/backups/dump-$(date +%F-%H%M%S).sql.gz"
+                  pg_dump | gzip > "$BACKUP_FILE".partial
+                  mv "$BACKUP_FILE".partial "$BACKUP_FILE"
+                  ls -la /backups 
               volumeMounts:
                 - name: postgres-backups
                   mountPath: /backups

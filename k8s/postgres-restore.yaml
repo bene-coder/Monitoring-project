@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: postgres-restore
+spec:
+  template:
+    spec:
+      containers:
+      - name: postgres-restore
+        image: postgres:15-alpine
+        imagePullPolicy: IfNotPresent
+        env:
+          - name: PGHOST
+            value: "postgres"
+          - name: PGUSER
+            value: "postgres"
+          - name: PGDATABASE
+            value: "restore_test"
+          - name: PGPASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: postgres-credentials
+                key: POSTGRES_PASSWORD
+        command: ["sh", "-c"]
+        args: 
+          - |
+            set -euo pipefail 
+            gunzip -c /backups/dump-2026-12-15-213342.sql.gz | psql -v ON_ERROR_STOP=1
+        volumeMounts:
+          - name: postgres-backups
+            mountPath: /backups
+      volumes:
+        - name: postgres-backups
+          persistentVolumeClaim:
+            claimName: postgres-backups
+      restartPolicy: Never
