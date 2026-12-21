@@ -25,7 +25,7 @@ spec:
         args: 
           - |
             set -euo pipefail 
-            gunzip -c /backups/dump-2026-12-15-213342.sql.gz | psql -v ON_ERROR_STOP=1
+            gunzip -c /backups/dump-2026-12-21-123120.sql.gz | psql -v ON_ERROR_STOP=1
         volumeMounts:
           - name: postgres-backups
             mountPath: /backups
