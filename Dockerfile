@@ -16,7 +16,8 @@ WORKDIR /app
 COPY app/requirements.txt .
 
 # Install dependencies
-RUN pip install --no-cache-dir -r requirements.txt 
+RUN pip install --no-cache-dir -r requirements.txt && \
+    pip uninstall --yes pip
 
 # Switch to the secure non-root user
 USER 10001
