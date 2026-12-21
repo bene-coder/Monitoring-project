@@ -18,7 +18,7 @@ COPY app/requirements.txt .
 # Install dependencies
 RUN pip install --no-cache-dir -r requirements.txt 
 
-# Remove unnecessary files
+# Remove unnecessary files and clean up to reduce image size
 RUN pip uninstall --yes pip 
 
 # Switch to the secure non-root user
