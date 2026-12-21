@@ -69,6 +69,7 @@ jobs:
           push: false
           tags: ghcr.io/${{ github.repository_owner }}/monitoring-app:${{ github.sha }}
           file: Dockerfile
+          load: true
       
       - name: Scan Docker Image for Vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 #v0.36.0
@@ -88,10 +89,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       
       - name: Push Docker Image to GitHub Container Registry
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc #v7.4.0
+        run: docker push ghcr.io/${{ github.repository_owner }}/monitoring-app:${{ github.sha }}
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          context: .
-          push: true
-          tags: ghcr.io/${{ github.repository_owner }}/monitoring-app:${{ github.sha }}
-          file: Dockerfile
+
+       
