@@ -15,7 +15,7 @@ WORKDIR /app
 # Copy requirements.txt first to optimize Docker layer caching
 COPY app/requirements.txt .
 
-# Install dependencies
+# Install dependencies and remove pip after installation to reduce image size
 RUN pip install --no-cache-dir -r requirements.txt && \
     pip uninstall --yes pip
 
