@@ -4,6 +4,9 @@ metadata:
   name: init-db
 spec:
   template:
+    metadata:
+      labels:
+        postgres-access: "true"
     spec:
       containers:
       - name: init-db

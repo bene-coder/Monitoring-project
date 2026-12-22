@@ -20,6 +20,9 @@ spec:
   jobTemplate:
     spec:
       template:
+        metadata:
+          labels:
+            postgres-access: "true"
         spec:
           containers:
             - name: postgres-backup
