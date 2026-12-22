@@ -13,6 +13,7 @@ spec:
     metadata:
       labels:
         app: monitoring-app
+        postgres-access: "true"
     spec:
       containers:
       - name: monitoring-app
