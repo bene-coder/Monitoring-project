@@ -4,6 +4,8 @@ metadata:
   name: postgres-restore
 spec:
   template:
+    labels:
+      postgres-access: "true"
     spec:
       containers:
       - name: postgres-restore
