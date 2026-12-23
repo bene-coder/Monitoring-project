@@ -1,8 +1,9 @@
 import logging
 import os
 
-from flask import Flask, jsonify, request
+from flask import Flask, Response, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +53,24 @@ def manage_items():
     
     items = Item.query.all()
     return jsonify([{"id": item.id, "name": item.name} for item in items])
+
+HTTP_REQUESTS_TOTAL = Counter(
+    "http_requests_total",
+    "Total number of HTTP requests",
+    ["method", "status"],
+)
+
+@app.after_request
+def record_request_metrics(response):
+    HTTP_REQUESTS_TOTAL.labels(
+        method=request.method,
+        status=str(response.status_code),
+    ).inc()
+    return response
+
+@app.route("/metrics")
+def metrics():
+    return Response(generate_latest(), content_type=CONTENT_TYPE_LATEST)
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
