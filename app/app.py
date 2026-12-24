@@ -49,7 +49,7 @@ def manage_items():
         if not data.get('name'):
             return jsonify(error="name is required"), 400
         if len(data.get('name')) > 80:
-            return jsonify(error="name must be exactly 80 characters or fewer"), 400
+            return jsonify(error="name must be 80 characters or fewer"), 400
         new_item = Item(name=data.get('name'))
         db.session.add(new_item)
         db.session.commit()
