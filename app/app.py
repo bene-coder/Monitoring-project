@@ -46,6 +46,10 @@ def health():
 def manage_items():
     if request.method == 'POST':
         data = request.json
+        if not data.get('name'):
+            return jsonify(error="name is required"), 400
+        if len(data.get('name')) > 80:
+            return jsonify(error="name must be 80 characters or fewer"), 400
         new_item = Item(name=data.get('name'))
         db.session.add(new_item)
         db.session.commit()
