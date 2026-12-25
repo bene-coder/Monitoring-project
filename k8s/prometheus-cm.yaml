@@ -12,3 +12,17 @@ data:
           - names: ["monitoring-app-pods"]
             type: A
             port: 5000
+    rule_files:
+      - /etc/prometheus/alerts.yml
+  
+  alerts.yml: |
+    groups:
+      - name: monitoring-app
+        rules:
+          - alert: HighErrorRate
+            expr: sum(rate(http_requests_total{status=~"5.."}[1m])) > 0
+            for: 1m
+            labels:
+              severity: critical
+            annotations:
+              summary: "monitoring-app is returning 500 errors to customers"
