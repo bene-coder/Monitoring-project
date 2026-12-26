@@ -1,9 +1,10 @@
 import logging
 import os
+import time
 
-from flask import Flask, Response, jsonify, request
+from flask import Flask, Response, g, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
-from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +64,24 @@ HTTP_REQUESTS_TOTAL = Counter(
     "Total number of HTTP requests",
     ["method", "status"],
 )
+
+http_request_duration_seconds = Histogram (
+    "http_request_duration_seconds",
+    "HTTP request latency in seconds",
+    ["endpoint"]
+)
+
+@app.before_request
+def start_timer():
+    g.start_time = time.perf_counter()
+
+@app.after_request
+def record_request_duration(response):
+    if hasattr(g, "start_time"):
+        duration = time.perf_counter() - g.start_time
+        http_request_duration_seconds.labels(endpoint=str(request.endpoint)).observe(duration)
+    
+    return response
 
 @app.after_request
 def record_request_metrics(response):
