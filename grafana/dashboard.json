@@ -211,7 +211,7 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "seconds",
+                  "unit": "seconds (s)",
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
