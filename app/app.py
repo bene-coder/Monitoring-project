@@ -62,7 +62,7 @@ def manage_items():
 HTTP_REQUESTS_TOTAL = Counter(
     "http_requests_total",
     "Total number of HTTP requests",
-    ["method", "status"],
+    ["method", "status", "endpoint"],
 )
 
 http_request_duration_seconds = Histogram (
@@ -88,6 +88,7 @@ def record_request_metrics(response):
     HTTP_REQUESTS_TOTAL.labels(
         method=request.method,
         status=str(response.status_code),
+        endpoint=str(request.endpoint),
     ).inc()
     return response
 
